@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario: Cambio Climático y Patógenos Alimentarios</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        
+        .question-card {
+            transition: all 0.3s ease;
+            transform: translateY(20px);
+            opacity: 0;
+        }
+        
+        .question-card.active {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .option-button {
+            transition: all 0.2s ease;
+        }
+        
+        .option-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .correct {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+        
+        .incorrect {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+        
+        .progress-bar {
+            transition: width 0.5s ease;
+        }
+        
+        .celebration {
+            animation: bounce 0.6s ease-in-out;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-4">🌡️ Cuestionario Interactivo</h1>
+            <p class="text-xl text-gray-600 mb-6">Cambio Climático y Patógenos Alimentarios</p>
+            
+            <!-- Progress Bar -->
+            <div class="bg-gray-200 rounded-full h-3 mb-6">
+                <div id="progressBar" class="progress-bar bg-gradient-to-r from-blue-500 to-purple-600 h-3 rounded-full" style="width: 0%"></div>
+            </div>
+            
+            <div class="flex justify-between text-sm text-gray-500">
+                <span>Pregunta <span id="currentQuestion">1</span> de 13</span>
+                <span>Puntuación: <span id="score">0</span>/13</span>
+            </div>
+        </div>
+
+        <!-- Question Container -->
+        <div id="questionContainer" class="question-card bg-white rounded-2xl shadow-xl p-8 mb-6">
+            <!-- Questions will be inserted here -->
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="flex justify-between items-center">
+            <button id="prevBtn" class="px-6 py-3 bg-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                ← Anterior
+            </button>
+            
+            <button id="nextBtn" class="px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-lg font-medium hover:from-blue-600 hover:to-purple-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                Siguiente →
+            </button>
+        </div>
+
+        <!-- Results Modal -->
+        <div id="resultsModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+            <div class="bg-white rounded-2xl p-8 max-w-md mx-4 text-center">
+                <div id="resultIcon" class="text-6xl mb-4"></div>
+                <h2 id="resultTitle" class="text-2xl font-bold mb-4"></h2>
+                <p id="resultMessage" class="text-gray-600 mb-6"></p>
+                <button id="restartBtn" class="px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-lg font-medium hover:from-blue-600 hover:to-purple-700 transition-all">
+                    Reintentar Cuestionario
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                id: 1,
+                type: 'multiple',
+                question: '¿Cuáles son los tres principales patrones climáticos alterados por el cambio climático que impactan directamente en la transmisión de patógenos alimentarios?',
+                options: [
+                    'Aumento de temperaturas, variabilidad de precipitaciones y eventos climáticos extremos',
+                    'Derretimiento de glaciares, erosión del suelo y contaminación lumínica',
+                    'Cambios en las corrientes oceánicas, deforestación y urbanización',
+                    'Aumento del CO₂, reducción del ozono y radiación solar'
+                ],
+                correct: 0,
+                explanation: '¡Correcto! Estos tres patrones climáticos son los principales factores que alteran las condiciones ambientales favoreciendo la proliferación y transmisión de patógenos alimentarios.'
+            },
+            {
+                id: 2,
+                type: 'short',
+                question: 'Además de favorecer la proliferación de patógenos, ¿qué otro riesgo microbiológico a nivel global puede ser agravado por las condiciones ambientales cambiantes?',
+                answer: 'resistencia a los antimicrobianos',
+                alternatives: ['resistencia antimicrobiana', 'resistencia a antibióticos', 'resistencia bacteriana'],
+                explanation: '¡Excelente! La resistencia a los antimicrobianos es efectivamente otro riesgo crítico que se ve agravado por las condiciones ambientales cambiantes.'
+            },
+            {
+                id: 3,
+                type: 'multiple',
+                question: '¿Qué factores asociados a El Niño-Oscilación del Sur (ENOS) crean condiciones favorables para la proliferación de Vibrio vulnificus y Vibrio cholerae?',
+                options: [
+                    'Sequías prolongadas y aumento de la salinidad',
+                    'Calentamiento del océano y lluvias que reducen la salinidad',
+                    'Vientos fuertes y enfriamiento del agua',
+                    'Aumento de la acidez oceánica y corrientes frías'
+                ],
+                correct: 1,
+                explanation: '¡Perfecto! El calentamiento oceánico y la reducción de salinidad por las lluvias crean el ambiente ideal para estos patógenos marinos.'
+            },
+            {
+                id: 4,
+                type: 'complete',
+                question: 'Los inviernos más templados aumentan el riesgo de campilobacteriosis porque favorecen la supervivencia de vectores como',
+                answer: 'las moscas',
+                alternatives: ['moscas', 'insectos vectores', 'dípteros'],
+                explanation: '¡Correcto! Las moscas son vectores importantes de Campylobacter, y los inviernos más cálidos permiten su supervivencia y reproducción continua.'
+            },
+            {
+                id: 5,
+                type: 'short',
+                question: '¿Qué fenómeno, impulsado por la escasez de agua, puede introducir E. coli patógena en la cadena alimentaria, especialmente en cultivos?',
+                answer: 'uso de aguas residuales para riego',
+                alternatives: ['riego con aguas residuales', 'uso de aguas contaminadas', 'reutilización de aguas residuales'],
+                explanation: '¡Excelente! El uso de aguas residuales para riego es una práctica común durante la escasez de agua que puede contaminar los cultivos con E. coli patógena.'
+            },
+            {
+                id: 6,
+                type: 'multiple',
+                question: '¿Qué tipo de micotoxina, tradicionalmente ligada a climas tropicales, se espera que incremente su incidencia en el maíz del sur de Europa debido al cambio climático?',
+                options: [
+                    'Aflatoxinas',
+                    'Ocratoxinas',
+                    'Fumonisinas',
+                    'Tricotecenos'
+                ],
+                correct: 0,
+                explanation: '¡Correcto! Las aflatoxinas, tradicionalmente asociadas con climas tropicales, están expandiendo su rango geográfico hacia el sur de Europa debido al calentamiento global.'
+            },
+            {
+                id: 7,
+                type: 'truefalse',
+                question: 'Las inundaciones aumentan el riesgo de virus entéricos al contaminar los cultivos con aguas residuales.',
+                correct: true,
+                explanation: '¡Verdadero! Las inundaciones pueden arrastrar aguas residuales y contaminar cultivos con virus entéricos como norovirus y hepatitis A.'
+            },
+            {
+                id: 8,
+                type: 'truefalse',
+                question: 'El aumento de la temperatura siempre beneficia a los parásitos en todas las etapas de su ciclo de vida.',
+                correct: false,
+                explanation: '¡Falso! Aunque las temperaturas más altas aceleran el desarrollo de parásitos, también pueden acortar el tiempo de supervivencia de sus formas infecciosas como huevos y larvas.'
+            },
+            {
+                id: 9,
+                type: 'multiple',
+                question: '¿Qué son las Floraciones de Algas Nocivas (FAN)?',
+                options: [
+                    'Crecimiento excesivo de algas tóxicas en cuerpos de agua',
+                    'Bacterias que contaminan el agua potable',
+                    'Hongos que crecen en alimentos marinos',
+                    'Virus que afectan a los peces'
+                ],
+                correct: 0,
+                explanation: '¡Correcto! Las FAN son proliferaciones masivas de algas que producen toxinas peligrosas para la salud humana y animal.'
+            },
+            {
+                id: 10,
+                type: 'complete',
+                question: 'Durante un huracán, los brotes de salmonelosis pueden aumentar debido a los cortes de energía que causan',
+                answer: 'la interrupción de la cadena de frío',
+                alternatives: ['interrupción de la refrigeración', 'falta de refrigeración', 'pérdida de refrigeración'],
+                explanation: '¡Correcto! Los cortes de energía interrumpen la cadena de frío, permitiendo que las bacterias como Salmonella se multipliquen rápidamente en alimentos perecederos.'
+            },
+            {
+                id: 11,
+                type: 'multiselect',
+                question: 'La globalización incrementa el riesgo de propagación de patógenos porque: (Selecciona todas las correctas)',
+                options: [
+                    'Multiplica las rutas de transmisión',
+                    'Dificulta la trazabilidad de los brotes',
+                    'Introduce patógenos en nuevas regiones',
+                    'Reduce la resistencia a los antimicrobianos'
+                ],
+                correct: [0, 1, 2],
+                explanation: '¡Excelente! La globalización efectivamente multiplica rutas de transmisión, dificulta la trazabilidad e introduce patógenos en nuevas regiones. No reduce la resistencia antimicrobiana.'
+            },
+            {
+                id: 12,
+                type: 'multiselect',
+                question: '¿Qué tecnologías digitales emergentes se proponen como herramientas clave para la monitorización de patógenos alimentarios? (Selecciona todas las correctas)',
+                options: [
+                    'Big Data',
+                    'Inteligencia Artificial',
+                    'Internet de las Cosas (IoT)',
+                    'Realidad Virtual'
+                ],
+                correct: [0, 1, 2],
+                explanation: '¡Perfecto! Big Data, Inteligencia Artificial e Internet de las Cosas son las tecnologías clave propuestas para monitorear y gestionar riesgos de patógenos alimentarios.'
+            },
+            {
+                id: 13,
+                type: 'multiple',
+                question: 'Según el informe, la educación a la población sobre los riesgos del cambio climático en los alimentos busca principalmente:',
+                options: [
+                    'Fomentar hábitos de consumo responsables y seguros',
+                    'Reducir el precio de los alimentos orgánicos',
+                    'Aumentar las exportaciones de productos locales',
+                    'Eliminar completamente los patógenos alimentarios'
+                ],
+                correct: 0,
+                explanation: '¡Correcto! La educación y sensibilización buscan empoderar a los consumidores para que adopten hábitos alimentarios más seguros y responsables frente a los riesgos del cambio climático.'
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answers = [];
+
+        function renderQuestion() {
+            const question = questions[currentQuestionIndex];
+            const container = document.getElementById('questionContainer');
+            
+            // Update progress
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('progressBar').style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+            
+            let html = `<h2 class="text-2xl font-semibold text-gray-800 mb-6">Pregunta ${currentQuestionIndex + 1}</h2>`;
+            
+            if (question.type === 'multiple') {
+                html += `
+                    <p class="text-lg text-gray-700 mb-6">${question.question}</p>
+                    <div class="space-y-3">
+                `;
+                
+                question.options.forEach((option, index) => {
+                    html += `
+                        <button class="option-button w-full p-4 text-left bg-gray-50 hover:bg-blue-50 rounded-lg border-2 border-transparent hover:border-blue-200 transition-all" 
+                                onclick="selectMultipleChoice(${index})">
+                            <span class="font-medium text-gray-800">${String.fromCharCode(65 + index)}.</span> ${option}
+                        </button>
+                    `;
+                });
+                
+                html += `</div>`;
+            } else if (question.type === 'truefalse') {
+                html += `
+                    <p class="text-lg text-gray-700 mb-6">${question.question}</p>
+                    <div class="flex gap-4 justify-center">
+                        <button class="option-button px-8 py-4 bg-green-50 hover:bg-green-100 text-green-800 rounded-lg border-2 border-transparent hover:border-green-300 transition-all font-medium" 
+                                onclick="selectTrueFalse(true)">
+                            ✓ Verdadero
+                        </button>
+                        <button class="option-button px-8 py-4 bg-red-50 hover:bg-red-100 text-red-800 rounded-lg border-2 border-transparent hover:border-red-300 transition-all font-medium" 
+                                onclick="selectTrueFalse(false)">
+                            ✗ Falso
+                        </button>
+                    </div>
+                `;
+            } else if (question.type === 'multiselect') {
+                html += `
+                    <p class="text-lg text-gray-700 mb-6">${question.question}</p>
+                    <div class="space-y-3 mb-4">
+                `;
+                
+                question.options.forEach((option, index) => {
+                    html += `
+                        <label class="flex items-center p-4 bg-gray-50 hover:bg-blue-50 rounded-lg border-2 border-transparent hover:border-blue-200 transition-all cursor-pointer">
+                            <input type="checkbox" class="multiselect-checkbox mr-4 w-5 h-5 text-blue-600 rounded" value="${index}">
+                            <span class="text-gray-800">${option}</span>
+                        </label>
+                    `;
+                });
+                
+                html += `
+                    </div>
+                    <button onclick="checkMultiSelect()" class="px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">
+                        Verificar Selección
+                    </button>
+                `;
+            } else if (question.type === 'short') {
+                html += `
+                    <p class="text-lg text-gray-700 mb-6">${question.question}</p>
+                    <div class="mb-4">
+                        <input type="text" id="shortAnswer" class="w-full p-4 border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:outline-none text-lg" 
+                               placeholder="Escribe tu respuesta aquí..." onkeypress="handleEnterKey(event)">
+                    </div>
+                    <button onclick="checkShortAnswer()" class="px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">
+                        Verificar Respuesta
+                    </button>
+                `;
+            } else if (question.type === 'complete') {
+                html += `
+                    <p class="text-lg text-gray-700 mb-6">${question.question} <strong>_______</strong></p>
+                    <div class="mb-4">
+                        <input type="text" id="completeAnswer" class="w-full p-4 border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:outline-none text-lg" 
+                               placeholder="Completa la frase..." onkeypress="handleEnterKey(event)">
+                    </div>
+                    <button onclick="checkCompleteAnswer()" class="px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">
+                        Verificar Respuesta
+                    </button>
+                `;
+            }
+            
+            container.innerHTML = html;
+            container.classList.remove('active');
+            setTimeout(() => container.classList.add('active'), 100);
+            
+            updateNavigation();
+        }
+
+        function selectMultipleChoice(selectedIndex) {
+            const question = questions[currentQuestionIndex];
+            const buttons = document.querySelectorAll('.option-button');
+            
+            buttons.forEach((button, index) => {
+                button.classList.remove('correct', 'incorrect');
+                if (index === question.correct) {
+                    button.classList.add('correct');
+                } else if (index === selectedIndex && index !== question.correct) {
+                    button.classList.add('incorrect');
+                }
+                button.disabled = true;
+            });
+            
+            const isCorrect = selectedIndex === question.correct;
+            answers[currentQuestionIndex] = { selected: selectedIndex, correct: isCorrect };
+            
+            if (isCorrect) {
+                score++;
+                document.getElementById('score').textContent = score;
+            }
+            
+            showExplanation(question.explanation, isCorrect);
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function selectTrueFalse(selectedValue) {
+            const question = questions[currentQuestionIndex];
+            const buttons = document.querySelectorAll('.option-button');
+            
+            buttons.forEach((button) => {
+                button.classList.remove('correct', 'incorrect');
+                button.disabled = true;
+            });
+            
+            const isCorrect = selectedValue === question.correct;
+            
+            if (selectedValue === true) {
+                buttons[0].classList.add(isCorrect ? 'correct' : 'incorrect');
+                if (!isCorrect) buttons[1].classList.add('correct');
+            } else {
+                buttons[1].classList.add(isCorrect ? 'correct' : 'incorrect');
+                if (!isCorrect) buttons[0].classList.add('correct');
+            }
+            
+            answers[currentQuestionIndex] = { selected: selectedValue, correct: isCorrect };
+            
+            if (isCorrect) {
+                score++;
+                document.getElementById('score').textContent = score;
+            }
+            
+            showExplanation(question.explanation, isCorrect);
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function checkMultiSelect() {
+            const question = questions[currentQuestionIndex];
+            const checkboxes = document.querySelectorAll('.multiselect-checkbox');
+            const selectedIndices = [];
+            
+            checkboxes.forEach((checkbox, index) => {
+                if (checkbox.checked) {
+                    selectedIndices.push(index);
+                }
+                checkbox.disabled = true;
+            });
+            
+            // Check if selected matches correct answers
+            const isCorrect = selectedIndices.length === question.correct.length && 
+                            selectedIndices.every(index => question.correct.includes(index));
+            
+            // Visual feedback
+            checkboxes.forEach((checkbox, index) => {
+                const label = checkbox.parentElement;
+                label.classList.remove('bg-gray-50', 'hover:bg-blue-50');
+                
+                if (question.correct.includes(index)) {
+                    label.classList.add('bg-green-100', 'border-green-300');
+                } else if (checkbox.checked) {
+                    label.classList.add('bg-red-100', 'border-red-300');
+                } else {
+                    label.classList.add('bg-gray-100');
+                }
+            });
+            
+            answers[currentQuestionIndex] = { selected: selectedIndices, correct: isCorrect };
+            
+            if (isCorrect) {
+                score++;
+                document.getElementById('score').textContent = score;
+            }
+            
+            showExplanation(question.explanation, isCorrect);
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function checkShortAnswer() {
+            const question = questions[currentQuestionIndex];
+            const userAnswer = document.getElementById('shortAnswer').value.toLowerCase().trim();
+            
+            const isCorrect = question.answer.toLowerCase() === userAnswer || 
+                            question.alternatives.some(alt => alt.toLowerCase() === userAnswer);
+            
+            answers[currentQuestionIndex] = { answer: userAnswer, correct: isCorrect };
+            
+            if (isCorrect) {
+                score++;
+                document.getElementById('score').textContent = score;
+            }
+            
+            showExplanation(question.explanation, isCorrect);
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function checkCompleteAnswer() {
+            const question = questions[currentQuestionIndex];
+            const userAnswer = document.getElementById('completeAnswer').value.toLowerCase().trim();
+            
+            const isCorrect = question.answer.toLowerCase() === userAnswer || 
+                            question.alternatives.some(alt => alt.toLowerCase() === userAnswer);
+            
+            answers[currentQuestionIndex] = { answer: userAnswer, correct: isCorrect };
+            
+            if (isCorrect) {
+                score++;
+                document.getElementById('score').textContent = score;
+            }
+            
+            showExplanation(question.explanation, isCorrect);
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function showExplanation(explanation, isCorrect) {
+            const container = document.getElementById('questionContainer');
+            const explanationDiv = document.createElement('div');
+            explanationDiv.className = `mt-6 p-4 rounded-lg ${isCorrect ? 'bg-green-50 border-l-4 border-green-400' : 'bg-red-50 border-l-4 border-red-400'}`;
+            explanationDiv.innerHTML = `
+                <div class="flex items-start">
+                    <span class="text-2xl mr-3">${isCorrect ? '✅' : '❌'}</span>
+                    <div>
+                        <p class="font-semibold ${isCorrect ? 'text-green-800' : 'text-red-800'} mb-2">
+                            ${isCorrect ? '¡Respuesta Correcta!' : 'Respuesta Incorrecta'}
+                        </p>
+                        <p class="${isCorrect ? 'text-green-700' : 'text-red-700'}">${explanation}</p>
+                    </div>
+                </div>
+            `;
+            container.appendChild(explanationDiv);
+        }
+
+        function handleEnterKey(event) {
+            if (event.key === 'Enter') {
+                const question = questions[currentQuestionIndex];
+                if (question.type === 'short') {
+                    checkShortAnswer();
+                } else if (question.type === 'complete') {
+                    checkCompleteAnswer();
+                } else if (question.type === 'multiselect') {
+                    checkMultiSelect();
+                }
+            }
+        }
+
+        function updateNavigation() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            prevBtn.disabled = currentQuestionIndex === 0;
+            nextBtn.disabled = !answers[currentQuestionIndex];
+            
+            if (currentQuestionIndex === questions.length - 1) {
+                nextBtn.textContent = 'Ver Resultados';
+            } else {
+                nextBtn.textContent = 'Siguiente →';
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+            }
+        }
+
+        function showResults() {
+            const modal = document.getElementById('resultsModal');
+            const icon = document.getElementById('resultIcon');
+            const title = document.getElementById('resultTitle');
+            const message = document.getElementById('resultMessage');
+            
+            const percentage = (score / questions.length) * 100;
+            
+            if (percentage >= 80) {
+                icon.textContent = '🏆';
+                title.textContent = '¡Excelente trabajo!';
+                title.className = 'text-2xl font-bold mb-4 text-green-600 celebration';
+                message.textContent = `Has obtenido ${score}/${questions.length} respuestas correctas (${percentage}%). Demuestras un excelente conocimiento sobre el impacto del cambio climático en los patógenos alimentarios.`;
+            } else if (percentage >= 60) {
+                icon.textContent = '👍';
+                title.textContent = '¡Buen trabajo!';
+                title.className = 'text-2xl font-bold mb-4 text-blue-600';
+                message.textContent = `Has obtenido ${score}/${questions.length} respuestas correctas (${percentage}%). Tienes una buena comprensión del tema, pero puedes mejorar revisando algunos conceptos.`;
+            } else {
+                icon.textContent = '📚';
+                title.textContent = 'Sigue practicando';
+                title.className = 'text-2xl font-bold mb-4 text-orange-600';
+                message.textContent = `Has obtenido ${score}/${questions.length} respuestas correctas (${percentage}%). Te recomendamos revisar el material de estudio y volver a intentarlo.`;
+            }
+            
+            modal.classList.remove('hidden');
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            answers = [];
+            document.getElementById('score').textContent = '0';
+            document.getElementById('resultsModal').classList.add('hidden');
+            renderQuestion();
+        }
+
+        // Event Listeners
+        document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+        document.getElementById('prevBtn').addEventListener('click', prevQuestion);
+        document.getElementById('restartBtn').addEventListener('click', restartQuiz);
+
+        // Initialize
+        renderQuestion();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9819e87a14bc6b11',t:'MTc1ODI5MzU1OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
